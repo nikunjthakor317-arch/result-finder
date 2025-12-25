@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Resut finder</title><meta name="title" content="Resut finder"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><style id="__livecodes_styles__"></style><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body><div style="max-width: 680px; margin: 20px auto; font-family: 'Inter', sans-serif;">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        .pro-container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            color: #111827;
+        }
+
+        /* Search Section */
+        .search-banner {
+            padding: 30px 20px;
+            background: #f9fafb;
+            text-align: center;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .search-banner h2 { margin: 0 0 20px 0; font-size: 20px; font-weight: 800; color: #312e81; }
+        .input-group { position: relative; max-width: 320px; margin: 0 auto; }
+        .input-group input {
+            width: 100%; padding: 12px 15px 12px 42px; border: 2px solid #e5e7eb;
+            border-radius: 12px; font-size: 15px; outline: none; transition: 0.3s; box-sizing: border-box;
+        }
+        .input-group i { position: absolute; left: 15px; top: 14px; color: #6366f1; }
+        .input-group input:focus { border-color: #6366f1; background: white; }
+        
+        .btn-action {
+            width: 100%; max-width: 320px; margin-top: 12px; padding: 12px;
+            background: #312e81; color: #fff; border: none; border-radius: 12px;
+            font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-action:hover { background: #4338ca; }
+
+        /* Result View */
+        .result-view { display: none; }
+        .header-strip { padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6; }
+        .header-strip img { height: 40px; }
+
+        /* Info Grid */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 20px 25px; background: #fdfeff; }
+        .info-card { background: #fff; padding: 10px 15px; border-radius: 12px; border: 1px solid #f3f4f6; }
+        .info-card small { font-size: 9px; font-weight: 800; color: #6366f1; text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-card p { margin: 2px 0 0 0; font-size: 13px; font-weight: 600; color: #111827; }
+
+        /* Compact Table */
+        .table-wrap { padding: 0 25px 20px 25px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; border: 1px solid #e5e7eb; font-size: 12px; }
+        th { text-align: left; padding: 10px; background: #f8fafc; border: 1px solid #e5e7eb; color: #4b5563; font-weight: 700; }
+        td { padding: 10px; border: 1px solid #e5e7eb; color: #374151; text-align: center; }
+        td:first-child { text-align: left; font-weight: 500; color: #111827; }
+
+        /* One-Line Score Bar */
+        .score-row {
+            background: #f9fafb; padding: 15px 25px; display: flex; justify-content: space-between;
+            align-items: center; border-top: 2px solid #eef2f7; border-bottom: 1px solid #eef2f7;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .score-item { text-align: center; flex: 1; min-width: 70px; }
+        .score-item span { display: block; font-size: 9px; font-weight: 800; color: #9ca3af; text-transform: uppercase; }
+        .score-item b { font-size: 14px; color: #312e81; }
+
+        /* Dynamic Message Box */
+        .msg-box { margin: 15px 25px; padding: 12px; border-radius: 10px; font-size: 13px; text-align: center; line-height: 1.5; }
+        .msg-pass { background: #ecfdf5; color: #065f46; border: 1px solid #d1fae5; }
+        .msg-nc { background: #fff1f2; color: #9f1239; border: 1px solid #ffe4e6; }
+
+        .loader { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 0.8s linear infinite; margin: 0 auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+
+    <div class="pro-container">
+        <div class="search-banner">
+            <h2>SPU રિઝલ્ટ પોર્ટલ</h2>
+            <div class="input-group">
+                <i class="fas fa-search"></i>
+                <input type="text" id="seatNo" placeholder="સીટ નંબર દાખલ કરો">
+            </div>
+            <button class="btn-action" id="fetchBtn" onclick="fetchResult()">
+                <span id="btnText">રિઝલ્ટ મેળવો</span>
+                <div class="loader" id="btnLoader"></div>
+            </button>
+        </div>
+
+        <div id="resultView" class="result-view">
+            <div class="header-strip">
+                <img src="https://www.spuvvn.edu/orbit-cdn/uploads/logo-189x189.jpeg" alt="SPU">
+                <img src="https://petladcollege.org.in/wp-content/uploads/2025/04/logo1-1.png" alt="College">
+            </div>
+
+            <div class="info-grid" id="studentData"></div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>વિષયનું નામ</th>
+                            <th align="center">EXT</th>
+                            <th align="center">INT</th>
+                            <th align="center">TOT</th>
+                            <th align="center">GP</th>
+                            <th align="center">GR</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subjectsBody"></tbody>
+                </table>
+            </div>
+
+            <div class="score-row" id="resultFooter"></div>
+            
+            <div id="customMsg" class="msg-box"></div>
+
+            <div style="text-align: center; padding-bottom: 20px;">
+                <button style="background:white; border:1px solid #e5e7eb; padding:6px 15px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:600; color:#4b5563;" onclick="window.print()">
+                    <i class="fas fa-print"></i> પ્રિન્ટ / PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchResult() {
+            const seatNo = document.getElementById('seatNo').value;
+            const btn = document.getElementById('fetchBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+
+            if(!seatNo) return alert("કૃપા કરીને સીટ નંબર દાખલ કરો");
+
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'block';
+            document.getElementById('resultView').style.display = 'none';
+
+            const url = `https://ums.spuportal.in/Result/StudentResultDisplay.aspx?HtmlURL=1436,${seatNo}`;
+
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                const name = Array.from(doc.querySelectorAll('tr')).find(r => r.innerText.includes('Student Name'))?.cells[1]?.innerText || "N/A";
+                const enroll = Array.from(doc.querySelectorAll('tr')).find(r => r.innerText.includes('Enrolment'))?.cells[1]?.innerText || "N/A";
+                
+                document.getElementById('studentData').innerHTML = `
+                    <div class="info-card"><small>Candidate Name</small><p>${name}</p></div>
+                    <div class="info-card"><small>Seat / Enroll</small><p>${seatNo} / ${enroll}</p></div>
+                `;
+
+                const rows = Array.from(doc.getElementById('mytbl').querySelectorAll('tr')).slice(1);
+                let rowsHtml = "";
+
+                rows.forEach(row => {
+                    const cells = row.cells;
+                    if(cells.length > 15) {
+                        rowsHtml += `<tr>
+                            <td>${cells[0].innerText}</td>
+                            <td>${cells[8].innerText || '-'}</td>
+                            <td>${cells[9].innerText || '-'}</td>
+                            <td><b>${cells[14].innerText}</b></td>
+                            <td>${cells[13].innerText || '-'}</td>
+                            <td><b>${cells[15].innerText}</b></td>
+                        </tr>`;
+                    }
+                });
+                document.getElementById('subjectsBody').innerHTML = rowsHtml;
+
+                const allText = doc.body.innerText;
+                const totalMarks = allText.match(/Total Marks\s*:\s*([\d\s\/]+)/)?.[1] || "N/A";
+                const sgpa = parseFloat(allText.match(/SGPA\s*:\s*([\d.]+)/)?.[1] || 0);
+                const status = allText.match(/Result\s*:\s*(\w+)/)?.[1] || "NC";
+                const percentage = sgpa > 0 ? ((sgpa - 0.5) * 10).toFixed(2) : "0.00";
+
+                document.getElementById('resultFooter').innerHTML = `
+                    <div class="score-item"><span>Total</span><b>${totalMarks}</b></div>
+                    <div class="score-item"><span>SGPA</span><b>${sgpa.toFixed(2)}</b></div>
+                    <div class="score-item"><span>Per (%)</span><b style="color:#6366f1">${percentage}%</b></div>
+                    <div class="score-item"><span>Status</span><b style="color:${status === 'PASS' ? '#10b981' : '#e11d48'}">${status}</b></div>
+                `;
+
+                const msgBox = document.getElementById('customMsg');
+                msgBox.style.display = "block";
+                if(status === "PASS") {
+                    msgBox.className = "msg-box msg-pass";
+                    msgBox.innerHTML = `🎉 <b>અભિનંદન!</b> તમે પરીક્ષામાં સફળતાપૂર્વક <b>PASS</b> થયા છો. તમારી ટકાવારી <b>${percentage}%</b> છે.`;
+                } else {
+                    msgBox.className = "msg-box msg-nc";
+                    msgBox.innerHTML = `⚠️ <b>માર્ગદર્શન:</b> તમારું પરિણામ <b>NC</b> જણાય છે. હિંમત ન હારશો, ફરી મહેનત કરીને તમે સફળ થઈ શકો છો!`;
+                }
+
+                document.getElementById('resultView').style.display = 'block';
+
+            } catch (e) {
+                alert("સીટ નંબર ચકાસો.");
+            } finally {
+                btn.disabled = false;
+                btnText.style.display = 'block';
+                btnLoader.style.display = 'none';
+            }
+        }
+    </script>
+</div><script></script></body></html>
